@@ -1,0 +1,55 @@
+{
+  "model_name": "Stacking Ensemble",
+  "trained_at": "2026-12-03 06:19",
+  "sklearn_version": "1.9.1",
+  "decision_threshold": 0.3471,
+  "features": [
+    "CreditScore",
+    "Age",
+    "Tenure",
+    "Balance",
+    "NumOfProducts",
+    "HasCrCard",
+    "IsActiveMember",
+    "EstimatedSalary",
+    "Geography",
+    "Gender"
+  ],
+  "numeric_features": [
+    "CreditScore",
+    "Age",
+    "Tenure",
+    "Balance",
+    "NumOfProducts",
+    "HasCrCard",
+    "IsActiveMember",
+    "EstimatedSalary"
+  ],
+  "categorical_features": [
+    "Geography",
+    "Gender"
+  ],
+  "categories": {
+    "Geography": [
+      "France",
+      "Germany",
+      "Spain"
+    ],
+    "Gender": [
+      "Female",
+      "Male"
+    ]
+  },
+  "training_rows": 8000,
+  "test_rows": 2000,
+  "churn_rate": 0.2037,
+  "cv_roc_auc": 0.8641,
+  "test_metrics_at_threshold": {
+    "Accuracy": 0.8565,
+    "Precision": 0.6531,
+    "Recall": 0.629,
+    "F1": 0.6408,
+    "ROC-AUC": 0.8694,
+    "PR-AUC": 0.7169
+  }
+}
