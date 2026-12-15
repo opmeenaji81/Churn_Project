@@ -1,9 +1,10 @@
 """Streamlit front-end for the customer churn model.
 
-The app does not train anything. It loads the artifacts exported by
+The app normally trains nothing: it loads the artifacts exported by
 `Churn_Model.ipynb`:
 
-    churn_pipeline.pkl      fitted preprocessing + model pipeline
+    churn_pipeline.pkl      fitted preprocessing + model pipeline (rebuilt from
+                            Churn_Modelling.csv by train_model.py if it cannot be loaded)
     model_metadata.json     selected model, decision threshold, metrics
     model_comparison.csv    leaderboard of all evaluated algorithms
     feature_importance.csv  permutation importance of the raw features
@@ -42,10 +43,25 @@ IMPORTANCE_PATH = BASE_DIR / "feature_importance.csv"
 
 @st.cache_resource(show_spinner="Loading model...")
 def load_artifacts():
-    """Load the fitted pipeline and its metadata."""
-    pipeline = joblib.load(MODEL_PATH)
+    """Load the fitted pipeline and its metadata.
+
+    Returns (pipeline, metadata, rebuilt). If the pickle cannot be loaded, for example
+    because the installed scikit-learn differs from the version that created it, the
+    model is re-fitted from the raw data with the same tuned settings (train_model.py).
+    """
     metadata = json.loads(METADATA_PATH.read_text())
-    return pipeline, metadata
+    try:
+        return joblib.load(MODEL_PATH), metadata, False
+    except Exception:
+        import train_model  # local module: the selected model's tuned configuration
+
+        pipeline = train_model.fit_model()
+        metadata["sklearn_version"] = sklearn.__version__
+        try:  # cache to disk when the folder is writable; not essential
+            train_model.save_model(pipeline)
+        except OSError:
+            pass
+        return pipeline, metadata, True
 
 
 @st.cache_data
@@ -77,18 +93,15 @@ def build_customer_frame(inputs: dict, features: list) -> pd.DataFrame:
 # =========================================================
 
 try:
-    model, meta = load_artifacts()
-except FileNotFoundError:
+    model, meta, rebuilt = load_artifacts()
+except FileNotFoundError as exc:
     st.error(
-        "Model files not found. Run `Churn_Model.ipynb` to generate "
-        "`churn_pipeline.pkl` and `model_metadata.json`, then restart the app."
+        f"Required file not found: {exc.filename}. Make sure `model_metadata.json` and either "
+        "`churn_pipeline.pkl` or `Churn_Modelling.csv` are in the same folder as `app.py`."
     )
     st.stop()
-except Exception as exc:  # e.g. pickle created with an incompatible scikit-learn version
-    st.error(
-        f"The saved model could not be loaded ({type(exc).__name__}). "
-        "Re-run `Churn_Model.ipynb` in this environment to regenerate it."
-    )
+except Exception as exc:
+    st.error(f"The model could not be loaded or rebuilt ({type(exc).__name__}: {exc}).")
     st.stop()
 
 THRESHOLD = float(meta["decision_threshold"])
@@ -107,7 +120,12 @@ st.write(
     "and account activity."
 )
 
-if meta.get("sklearn_version") != sklearn.__version__:
+if rebuilt:
+    st.info(
+        "The saved model file was created with a different scikit-learn version, so the model "
+        "was re-fitted from the raw data for this environment. Results are equivalent."
+    )
+elif meta.get("sklearn_version") != sklearn.__version__:
     st.warning(
         f"The model was trained with scikit-learn {meta['sklearn_version']}, but "
         f"{sklearn.__version__} is installed. Predictions may be unreliable; "

@@ -1,8 +1,8 @@
 {
-  "model_name": "Stacking Ensemble",
-  "trained_at": "2026-12-03 06:19",
-  "sklearn_version": "1.9.1",
-  "decision_threshold": 0.3471,
+  "model_name": "Gradient Boosting",
+  "trained_at": "2026-12-15 14:29",
+  "sklearn_version": "1.7.2",
+  "decision_threshold": 0.2917,
   "features": [
     "CreditScore",
     "Age",
@@ -43,13 +43,13 @@
   "training_rows": 8000,
   "test_rows": 2000,
   "churn_rate": 0.2037,
-  "cv_roc_auc": 0.8641,
+  "cv_roc_auc": 0.864,
   "test_metrics_at_threshold": {
-    "Accuracy": 0.8565,
-    "Precision": 0.6531,
-    "Recall": 0.629,
-    "F1": 0.6408,
-    "ROC-AUC": 0.8694,
-    "PR-AUC": 0.7169
+    "Accuracy": 0.847,
+    "Precision": 0.6177,
+    "Recall": 0.6511,
+    "F1": 0.634,
+    "ROC-AUC": 0.8702,
+    "PR-AUC": 0.7186
   }
 }
