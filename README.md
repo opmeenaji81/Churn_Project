@@ -2,6 +2,8 @@
 
 End-to-end machine-learning project that predicts whether a bank customer will leave (`Exited = 1`), from exploratory analysis through model selection to a Streamlit application.
 
+# Live Link: https://deployedchurn.streamlit.app/
+
 ## Results
 
 The champion model is a **Stacking Ensemble**, selected on cross-validated ROC-AUC. Metrics below are on a held-out test set of 2,000 customers, using the tuned decision threshold of 0.347.
